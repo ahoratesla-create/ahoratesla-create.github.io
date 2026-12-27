@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi Model 3 — Tesla Fleet API</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1b1f24;
+      --muted: #5b6570;
+      --line: #e4e8ec;
+      --accent: #c41230;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    main {
+      width: min(560px, 100%);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: 0 8px 24px rgba(27, 31, 36, 0.06);
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 1.45rem;
+      line-height: 1.3;
+    }
+    p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    p:last-child { margin-bottom: 0; }
+    a { color: var(--accent); }
+    code {
+      font-size: 0.92em;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Mi Model 3 — Tesla Fleet API</h1>
+    <p>Este dominio aloja la clave pública de verificación de Tesla Fleet API.</p>
+    <p>La clave está disponible en <a href="/.well-known/appspecific/com.tesla.3p.public-key.pem"><code>/.well-known/appspecific/com.tesla.3p.public-key.pem</code></a>.</p>
+  </main>
+</body>
+</html>

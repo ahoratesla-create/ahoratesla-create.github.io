@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autorización Tesla — Mi Model 3</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1b1f24;
+      --muted: #5b6570;
+      --line: #e4e8ec;
+      --accent: #c41230;
+      --ok: #0f7b4c;
+      --ok-bg: #e8f6ee;
+      --err: #9b1c1c;
+      --err-bg: #fdecec;
+      --code-bg: #f7f8fa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    main {
+      width: min(640px, 100%);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: 0 8px 24px rgba(27, 31, 36, 0.06);
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 1.45rem;
+      line-height: 1.3;
+    }
+    p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .banner {
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+    .banner.ok { background: var(--ok-bg); color: var(--ok); }
+    .banner.err { background: var(--err-bg); color: var(--err); }
+    .label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .code-box {
+      display: block;
+      width: 100%;
+      min-height: 88px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--code-bg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      word-break: break-all;
+      white-space: pre-wrap;
+      margin-bottom: 14px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+    button.secondary {
+      background: #eef1f4;
+      color: var(--text);
+    }
+    .status {
+      margin: 12px 0 0;
+      min-height: 1.4em;
+      font-size: 0.92rem;
+      color: var(--ok);
+    }
+    .meta {
+      margin-top: 18px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Autorización de Tesla</h1>
+    <p>Esta página recibe la redirección de Tesla Fleet API para completar el inicio de sesión de tu Model 3.</p>
+
+    <div id="ok-banner" class="banner ok" hidden>
+      Autorización completada. Copia el código y pégalo en la aplicación para continuar.
+    </div>
+    <div id="err-banner" class="banner err" hidden></div>
+    <div id="empty-banner" class="banner err" hidden>
+      No se recibió un código de autorización. Vuelve a iniciar el proceso desde la aplicación.
+    </div>
+
+    <div id="code-section" hidden>
+      <span class="label">Código de autorización</span>
+      <div id="code-box" class="code-box"></div>
+      <div class="actions">
+        <button type="button" id="copy-code">Copiar código</button>
+        <button type="button" class="secondary" id="copy-url">Copiar URL completa</button>
+      </div>
+      <p id="copy-status" class="status" aria-live="polite"></p>
+    </div>
+
+    <p id="state-meta" class="meta" hidden></p>
+  </main>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var code = params.get("code");
+      var state = params.get("state");
+      var error = params.get("error");
+      var errorDescription = params.get("error_description");
+
+      var okBanner = document.getElementById("ok-banner");
+      var errBanner = document.getElementById("err-banner");
+      var emptyBanner = document.getElementById("empty-banner");
+      var codeSection = document.getElementById("code-section");
+      var codeBox = document.getElementById("code-box");
+      var copyStatus = document.getElementById("copy-status");
+      var stateMeta = document.getElementById("state-meta");
+
+      function showStatus(message) {
+        copyStatus.textContent = message;
+      }
+
+      function fallbackCopy(text) {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.left = "-9999px";
+        document.body.appendChild(area);
+        area.select();
+        var ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(area);
+        return ok;
+      }
+
+      function copyText(text, successMessage) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showStatus(successMessage);
+          }).catch(function () {
+            showStatus(fallbackCopy(text) ? successMessage : "No se pudo copiar. Selecciona el texto y cópialo manualmente.");
+          });
+          return;
+        }
+        showStatus(fallbackCopy(text) ? successMessage : "No se pudo copiar. Selecciona el texto y cópialo manualmente.");
+      }
+
+      if (error) {
+        errBanner.hidden = false;
+        errBanner.textContent = "Tesla devolvió un error: " + error + (errorDescription ? " — " + errorDescription : "") + ".";
+      } else if (code) {
+        okBanner.hidden = false;
+        codeSection.hidden = false;
+        codeBox.textContent = code;
+      } else {
+        emptyBanner.hidden = false;
+      }
+
+      if (state) {
+        stateMeta.hidden = false;
+        stateMeta.textContent = "Estado: " + state;
+      }
+
+      document.getElementById("copy-code").addEventListener("click", function () {
+        if (!code) return;
+        copyText(code, "Código copiado al portapapeles.");
+      });
+
+      document.getElementById("copy-url").addEventListener("click", function () {
+        copyText(window.location.href, "URL completa copiada al portapapeles.");
+      });
+    })();
+  </script>
+</body>
+</html>
